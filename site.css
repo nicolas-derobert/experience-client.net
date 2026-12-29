@@ -101,4 +101,5 @@ textarea{font:400 17px/1.55 var(--fb);width:100%;padding:14px;border:1px solid v
 .rose .res{background:var(--bg)}#lxn,#trm{margin-top:18px}#tri .tool{margin-top:24px}sup{font-size:.6em;line-height:0}
 @media(max-width:600px){.carton .tx{font-size:19px}#avr .tab tr{display:grid;grid-template-columns:1fr 1fr}#avr .tab td:first-child{grid-column:1/-1}#avr .tab td:last-child{display:none}}
 .cartes a{align-content:start}
+body{font-variant-numeric:lining-nums}
 .saut{position:absolute;left:-999px}.saut:focus{left:12px;top:12px;background:var(--bg);padding:12px 18px;z-index:9}.prose{display:grid;gap:18px}.prose h2{font-size:34px;margin-top:22px}.prose ul{margin:0;padding-inline-start:1.2em;display:grid;gap:10px;max-width:62ch}
