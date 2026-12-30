@@ -98,7 +98,7 @@ textarea{font:400 17px/1.55 var(--fb);width:100%;padding:14px;border:1px solid v
 .colle{position:sticky;top:20px}
 @media(max-width:900px){.cartes.trois,.lx,.liste{grid-template-columns:minmax(0,1fr)}.colle{position:static;order:2}#tri .res{order:2}.tabw{max-height:none}}
 @media(max-width:600px){.phz{grid-template-columns:minmax(0,1fr)}.ech{margin-inline-end:14px}}
-.rose .res{background:var(--bg)}#lxn,#trm{margin-top:18px}#tri .tool{margin-top:24px}sup{font-size:.6em;line-height:0}
+.rose .res{background:var(--bg)}#lxn,#trm{margin-top:18px}#regl .tool{margin-top:26px}#regl .gros{margin-bottom:18px}#regl .cp+.bar{margin-top:18px}#tri .tool{margin-top:24px}sup{font-size:.6em;line-height:0}sub{font-size:.7em;line-height:0}
 @media(max-width:600px){.carton .tx{font-size:19px}#avr .tab tr{display:grid;grid-template-columns:1fr 1fr}#avr .tab td:first-child{grid-column:1/-1}#avr .tab td:last-child{display:none}}
 .cartes a{align-content:start}
 body,body *{font-variant-numeric:lining-nums!important}
