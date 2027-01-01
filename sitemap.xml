@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://experience-client.net/</loc></url>
+<url><loc>https://experience-client.net/methode.html</loc></url>
+<url><loc>https://experience-client.net/hotellerie.html</loc></url>
+<url><loc>https://experience-client.net/restaurant.html</loc></url>
+<url><loc>https://experience-client.net/boutique.html</loc></url>
 <url><loc>https://experience-client.net/cinq-sens.html</loc></url>
 <url><loc>https://experience-client.net/analyse-sensorielle.html</loc></url>
 <url><loc>https://experience-client.net/outil-safari-client.html</loc></url>
@@ -12,15 +16,31 @@
 <url><loc>https://experience-client.net/lexique-sensoriel.html</loc></url>
 <url><loc>https://experience-client.net/arrivee-hotel.html</loc></url>
 <url><loc>https://experience-client.net/bien-dormir-hotel.html</loc></url>
+<url><loc>https://experience-client.net/metiers-hotel.html</loc></url>
 <url><loc>https://experience-client.net/petit-dejeuner-hotel.html</loc></url>
 <url><loc>https://experience-client.net/salle-restaurant.html</loc></url>
 <url><loc>https://experience-client.net/carte-restaurant.html</loc></url>
+<url><loc>https://experience-client.net/metiers-restaurant.html</loc></url>
 <url><loc>https://experience-client.net/rythme-repas.html</loc></url>
 <url><loc>https://experience-client.net/musique-lumiere-couleurs.html</loc></url>
 <url><loc>https://experience-client.net/aider-a-choisir.html</loc></url>
+<url><loc>https://experience-client.net/metiers-boutique.html</loc></url>
 <url><loc>https://experience-client.net/attente-paiement.html</loc></url>
+<url><loc>https://experience-client.net/articles.html</loc></url>
+<url><loc>https://experience-client.net/visites-3d.html</loc></url>
+<url><loc>https://experience-client.net/chambre-3d.html</loc></url>
+<url><loc>https://experience-client.net/salle-3d.html</loc></url>
+<url><loc>https://experience-client.net/boutique-3d.html</loc></url>
+<url><loc>https://experience-client.net/verifier-chambre-hotel.html</loc></url>
+<url><loc>https://experience-client.net/message-avant-arrivee.html</loc></url>
+<url><loc>https://experience-client.net/ouvrir-salle-restaurant.html</loc></url>
+<url><loc>https://experience-client.net/retard-en-cuisine.html</loc></url>
+<url><loc>https://experience-client.net/ouvrir-boutique.html</loc></url>
+<url><loc>https://experience-client.net/cabine-essayage.html</loc></url>
 <url><loc>https://experience-client.net/outil-parcours-client.html</loc></url>
 <url><loc>https://experience-client.net/grille-sensorielle.html</loc></url>
+<url><loc>https://experience-client.net/outil-plaisir-ressenti.html</loc></url>
+<url><loc>https://experience-client.net/listes-de-controle.html</loc></url>
 <url><loc>https://experience-client.net/outils.html</loc></url>
 <url><loc>https://experience-client.net/a-propos.html</loc></url>
 </urlset>

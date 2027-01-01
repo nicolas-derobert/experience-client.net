@@ -1,0 +1,67 @@
+/* Visualiseur du plaisir ressenti : on règle un lieu, le client réagit sens par sens. Le client est dessiné par client.js */
+(()=>{
+const d0=document.getElementById('plaisir');if(!d0||!window.Client)return;
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,nb=s=>s.replace(/ ([:;?!»%])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+/* réglage : n nom, s sens, u unité, m à M, v départ, a à b zone agréable, c valeur visée ; bas et haut : [geste, ce que dit le client, ce qu'on fait] ; ok : ce qu'il dit ensuite */
+const LI={
+chambre:{n:'La chambre d’hôtel',f:'chambre',q:'Le soir, avant de dormir',r:[
+{n:'Chauffage',s:'Toucher',u:' °C',m:14,M:27,v:15,a:19,b:21,c:20,mots:['trop froid','trop chaud'],bas:['froid','J’ai froid, même avec mon pull.','Monter le chauffage à 20 °C'],haut:['chaud','J’ai trop chaud, je cherche la fenêtre.','Baisser le chauffage à 20 °C'],ok:'Il fait bon. Mes épaules se relâchent.'},
+{n:'Bruit de la ventilation',s:'Ouïe',m:0,M:10,v:8,a:0,b:2,c:1,mots:['','trop fort'],haut:['bruit','Ce souffle ne s’arrête jamais.','Passer la ventilation en vitesse de nuit'],ok:'Enfin le silence.'},
+{n:'Lumière',s:'Vue',m:0,M:10,v:8,a:3,b:5,c:4,mots:['trop faible','trop forte'],bas:['sombre','Je ne vois pas assez pour lire.','Allumer la lampe de chevet'],haut:['eblouit','Le plafonnier m’éblouit.','Éteindre le plafonnier et garder la lampe de chevet'],ok:'Cette lumière est douce, j’ouvre mon livre.'},
+{n:'Odeur de produit d’entretien',s:'Odorat',m:0,M:10,v:6,a:0,b:2,c:0,mots:['','trop forte'],haut:['odeur','Cela sent le produit d’entretien.','Aérer dix minutes'],ok:'L’air est frais, il ne sent rien.'},
+{n:'Calcaire dans la bouilloire',s:'Goût',m:0,M:10,v:4.5,a:0,b:1,c:0,mots:['','trop présent'],haut:['gout','Le thé a un goût de calcaire.','Détartrer la bouilloire'],ok:'Ce thé est bon, je prends mon temps.',bien:'savoure'}]},
+resto:{n:'Le restaurant',f:'resto',q:'À table, en plein service',r:[
+{n:'Température près de la porte',s:'Toucher',u:' °C',m:14,M:27,v:15.5,a:19,b:21,c:20,mots:['trop froid','trop chaud'],bas:['froid','L’air froid me tombe sur la nuque.','Fermer la porte et monter le chauffage à 20 °C'],haut:['chaud','Il fait trop chaud à cette table.','Baisser le chauffage à 20 °C'],ok:'Je peux enlever mon manteau.'},
+{n:'Bruit de la salle',s:'Ouïe',m:0,M:10,v:9,a:3,b:5,c:4,mots:['trop faible','trop fort'],bas:['cherche','On n’entend que nos couverts.','Mettre une musique discrète'],haut:['bruit','Je dois crier pour parler à ma voisine.','Baisser la musique et espacer les tables'],ok:'Nous parlons sans forcer la voix.'},
+{n:'Lumière sur la table',s:'Vue',m:0,M:10,v:1.5,a:4,b:6,c:5,mots:['trop faible','trop forte'],bas:['sombre','Je n’arrive pas à lire la carte.','Poser une petite lampe sur la table'],haut:['eblouit','La lampe me fait plisser les yeux.','Baisser la lampe'],ok:'La carte se lit sans effort.'},
+{n:'Odeur de friture',s:'Odorat',m:0,M:10,v:6,a:0,b:2,c:1,mots:['','trop forte'],haut:['odeur','Cette odeur va rester sur mes vêtements.','Fermer la porte de la cuisine et régler la hotte'],ok:'Je sens le pain chaud.'},
+{n:'Température de la soupe',s:'Goût',u:' °C',m:25,M:85,v:46,a:60,b:66,c:63,mots:['trop froid','trop chaud'],bas:['gout','Ma soupe est tiède.','Chauffer l’assiette creuse et servir sans attendre'],haut:['gout','C’est brûlant, je dois attendre.','Attendre une minute avant de servir'],ok:'Elle est bien chaude, je sens toutes les herbes.',bien:'savoure'}]},
+boutique:{n:'La boutique',f:'rayon',q:'En hiver, le manteau sur le dos',r:[
+{n:'Chauffage',s:'Toucher',u:' °C',m:12,M:27,v:25,a:17,b:19,c:18,mots:['trop froid','trop chaud'],bas:['froid','Il fait aussi froid que dehors.','Monter le chauffage à 18 °C'],haut:['chaud','J’ai gardé mon manteau, j’ai trop chaud.','Baisser le chauffage à 18 °C'],ok:'Je me sens bien avec mon manteau.'},
+{n:'Volume de la musique',s:'Ouïe',m:0,M:10,v:8.5,a:2,b:4,c:3,mots:['trop faible','trop fort'],bas:['cherche','Tout est silencieux, on entend mes pas.','Mettre une musique discrète'],haut:['bruit','La musique m’empêche de réfléchir.','Baisser la musique'],ok:'J’entends la musique sans y penser.'},
+{n:'Lumière dans la cabine',s:'Vue',m:0,M:10,v:2,a:5,b:7,c:6,mots:['trop faible','trop forte'],bas:['plisse','Est-ce du noir ou du bleu marine ?','Poser une lumière fidèle aux couleurs'],haut:['eblouit','Ce spot me vise dans les yeux.','Tourner le spot vers le vêtement'],ok:'Je vois enfin la vraie couleur.'},
+{n:'Parfum d’ambiance',s:'Odorat',m:0,M:10,v:6,a:0,b:3,c:2,mots:['','trop fort'],haut:['odeur','Ce parfum me monte à la tête.','Réduire le diffuseur'],ok:'Une odeur légère, je respire.'},
+{n:'Laine de l’écharpe',s:'Toucher',m:0,M:10,v:5.5,a:0,b:1,c:0,mots:['','trop rêche'],haut:['gratte','Cette écharpe me gratte le cou.','Proposer une laine plus fine'],ok:'Cette laine est douce, je la garde.',bien:'montre'}]}};
+/* échelle hédonique en neuf points */
+const H=['','extrêmement désagréable','très désagréable','désagréable','assez désagréable','ni agréable ni désagréable','assez agréable','agréable','très agréable','extrêmement agréable'];
+let li='chambre',V={},T=[],cl=null,an=0,att=0,pris=-1;
+const R=()=>LI[li].r,ecart=(c,v)=>v<c.a?(c.a-v)/(c.a-c.m):v>c.b?(v-c.b)/(c.M-c.b):0,note=(c,v)=>9-8*Math.pow(ecart(c,v),.8),cote=(c,v)=>v<c.a?'bas':'haut';
+const notes=()=>R().map((c,i)=>note(c,V[i])),plaisir=n=>Math.min(...n)*.5+n.reduce((a,b)=>a+b,0)/n.length*.5,pire=n=>{let m=-1;n.forEach((x,i)=>{if(x<8.2&&(m<0||x<n[m]))m=i});return m};
+const val=(c,v)=>c.u?String(Math.round(v*2)/2).replace('.',',')+c.u.replace(' ','\u00a0'):String(Math.round(v*2)/2).replace('.',',')+' sur 10';
+d0.innerHTML=`<div class="bar pll" role="group" aria-label="Lieu">${Object.keys(LI).map(k=>`<button data-l="${k}" aria-pressed="false">${LI[k].n}</button>`).join('')}</div>
+<div class="plg"><div class="pls"><div class="plv"><svg class="plf" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use/></svg><i data-e="froid"></i><i data-e="chaud"></i><i data-e="nuit"></i><i data-e="jour"></i><div class="plc"></div><p class="pld"></p></div>
+<div class="plh"><p class="plt1" role="status"></p><div class="ple" aria-hidden="true">${[1,2,3,4,5,6,7,8,9].map(i=>`<i data-n="${i}"></i>`).join('')}</div><p class="plb small"><span>Extrêmement désagréable</span><span>Extrêmement agréable</span></p></div></div>
+<div class="plr"><p class="plm"></p><div class="bar"><button class="main" data-x="plus"></button><button data-x="zero">Tout remettre</button></div><div class="plx"></div></div></div>
+<figure class="plq"><figcaption>Le plaisir après chaque réglage</figcaption><div></div></figure>`;
+const q=s=>d0.querySelector(s),use=q('.plf use'),dit=q('.pld'),etat=q('.plt1'),pts=[...d0.querySelectorAll('.ple i')],btn=q('[data-x=plus]'),reg=q('.plx'),msg=q('.plm'),fig=q('.plq div'),E=Object.fromEntries([...d0.querySelectorAll('.plv>i')].map(x=>[x.dataset.e,x]));
+const trace=()=>{const W=Math.max(300,fig.clientWidth||600),h=W<560?190:210,g=W<560?30:42,X=i=>g+(W-g-34)*(T.length<2?0:i/Math.max(5,T.length-1)),Y=p=>16+(h-62)*(9-p)/8;
+ fig.innerHTML=`<svg viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" role="img" aria-label="${T.map(t=>t.n+' : '+Math.round(t.p)+' sur 9').join(', ')}">${[1,5,9].map(p=>`<path class="ax" d="M${g} ${Y(p)}H${W-8}"/><text class="tx" x="${g-12}" y="${Y(p)+5}" text-anchor="end">${p}</text>`).join('')}<path class="ln" d="${T.map((t,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(t.p).toFixed(1)).join('')}"/>${T.map((t,i)=>`<circle class="mk ${i===T.length-1?'bas':''}" cx="${X(i).toFixed(1)}" cy="${Y(t.p).toFixed(1)}" r="${i===T.length-1?8:5.5}"><title>${t.n} : ${Math.round(t.p)} sur 9</title></circle>`).join('')}${T.map((t,i)=>W<560&&T.length>4&&i%2&&i<T.length-1?'':`<text class="tx" x="${X(i).toFixed(1)}" y="${h-(i%2&&W<900?4:24)}" text-anchor="${i?i===T.length-1&&X(i)>W-90?'end':'middle':'start'}">${t.c}</text>`).join('')}</svg>`};
+const point=c=>{const p=plaisir(notes());T.push({n:c?c.n:'Départ',c:c?c.s:'Départ',p});if(T.length>9)T.splice(1,1);trace();if(window.EC)EC.suivi()};
+/* l'état du lieu et du client */
+const montre=(o={})=>{const r=R(),n=notes(),p=plaisir(n),w=pire(n),c=w<0?null:r[w],N=Math.round(p),g=c?ecart(c,V[w]):0;
+ const x=Object.fromEntries(r.map((c,i)=>[c.s+(c.u?'t':''),[ecart(c,V[i]),cote(c,V[i])]])),t=x['Touchert']||[0,''],l=x['Vue']||[0,''];
+ E.froid.style.opacity=t[1]==='bas'?(t[0]*.62).toFixed(2):0;E.chaud.style.opacity=t[1]==='haut'?(t[0]*.5).toFixed(2):0;E.nuit.style.opacity=l[1]==='bas'?(l[0]*.5).toFixed(2):0;E.jour.style.opacity=l[1]==='haut'?(l[0]*.6).toFixed(2):0;
+ pts.forEach((e,i)=>{e.classList.toggle('la',i+1===N);e.classList.toggle('fait',i+1<N)});etat.innerHTML=nb(`Plaisir<span> ressenti</span> : <b>${N} sur 9</b>, ${o.calme&&c?'en hausse':H[N]}`);
+ const fini=!c,f=c&&c[cote(c,V[w])],dd=o.dit||(c?f[1]:'Tout va bien. Je reviendrai.');if(dit.dataset.t!==dd){dit.dataset.t=dd;dit.textContent=nb('« '+dd+' »')}
+ btn.textContent=c?'Corriger la gêne principale':'Recommencer';q('[data-x=zero]').hidden=!c;
+ msg.innerHTML=c?nb(`À corriger d’abord : <b>${f[2][0].toLowerCase()+f[2].slice(1)}</b>.`):'Plus rien ne le gêne. Déplacez un réglage pour voir ce qui change.';
+ r.forEach((c,i)=>{const e=reg.children[i];if(!e)return;const k=ecart(c,V[i]),z=e.querySelector('input');if(document.activeElement!==z||an)z.value=V[i];z.setAttribute('aria-valuetext',val(c,V[i]));e.querySelector('output').innerHTML=nb(`${val(c,V[i])}, ${k?c.mots[V[i]<c.a?0:1]:'juste bien'}`);e.classList.toggle('gene',i===w);e.classList.toggle('bien',!k)});
+ if(cl){const fin=fini&&(pris>=0&&r[pris].bien||r.find(c=>c.bien)?.bien||'');cl.etat({humeur:(p-1)/8,geste:o.calme?'':c?f[0]:fin,force:c?Math.min(1,g*1.15+.08):1,soupir:o.soupir||0,titre:nb('Le client : '+(c?f[1]:dd)+' Plaisir ressenti : '+N+' sur 9.')})}};
+const arret=()=>{cancelAnimationFrame(an);clearTimeout(att);an=att=0};
+const vers=(i,but,fin)=>{const d=V[i],t0=performance.now(),D=1500,pas=t=>{const k=Math.min(1,(t-t0)/D),e=k*k*(3-2*k);V[i]=d+(but-d)*e;montre();if(k<1)an=requestAnimationFrame(pas);else{an=0;V[i]=but;fin()}};if(calme||document.hidden){V[i]=but;fin()}else an=requestAnimationFrame(pas)};
+const plus=()=>{if(an)return;arret();const n=notes(),w=pire(n);if(w<0){zero();return}const c=R()[w];pris=w;vers(w,c.c,()=>{point(c);const s=pire(notes())>=0;montre({dit:c.ok,soupir:2.2,calme:1});att=setTimeout(()=>{att=0;montre(s?{}:{dit:c.ok})},calme?3500:2600)})};
+const zero=()=>{arret();pris=-1;R().forEach((c,i)=>V[i]=c.v);T=[];point();montre()};
+const lieu=k=>{arret();li=k;pris=-1;const r=R();V=Object.fromEntries(r.map((c,i)=>[i,c.v]));for(const b of d0.querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',b.dataset.l===k);use.setAttribute('href','#v1-'+LI[k].f);
+ reg.innerHTML=r.map((c,i)=>{const p=x=>((x-c.m)/(c.M-c.m)).toFixed(4);return `<div><label for="plx${i}"><b>${c.n}</b><span>${c.s}</span></label><output for="plx${i}"></output><div class="plz"><i style="left:calc(14px + (100% - 28px)*${p(c.a)} - 14px);right:calc(14px + (100% - 28px)*${(1-p(c.b)).toFixed(4)} - 14px)"></i><input type="range" id="plx${i}" data-i="${i}" min="${c.m}" max="${c.M}" step=".5" value="${c.v}"></div></div>`}).join('');
+ cl=Client(q('.plc'),k,{titre:'Le client'});T=[];point();montre()};
+d0.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)lieu(b.dataset.l);else if(b.dataset.x==='plus')plus();else zero()});
+reg.addEventListener('input',e=>{const i=+e.target.dataset.i,v=+e.target.value;if(!Number.isFinite(v))return;arret();V[i]=Math.max(R()[i].m,Math.min(R()[i].M,v));pris=i;montre()});
+reg.addEventListener('change',e=>{const c=R()[e.target.dataset.i];if(!c)return;point(c);if(!ecart(c,V[e.target.dataset.i])){montre({dit:c.ok,soupir:1.8,calme:1});att=setTimeout(()=>{att=0;montre()},2400)}});
+addEventListener('resize',()=>{clearTimeout(trace.t);trace.t=setTimeout(trace,200)});
+lieu('chambre');
+if(window.EC)EC.outil('plaisir',d0,{t:'Plaisir ressenti par le client',f:'plaisir-ressenti',g:'Garder ces réglages',n:'Nom de ces réglages',ex:'Par exemple\u00a0: chambre en hiver',ici:'Réglages affichés',vc:'Réglages',vt:'Comparer vos réglages',
+ lis:()=>({l:li,v:R().map((c,i)=>V[i])}),net:v=>{v=EC.vO(v);const l=EC.vK(v.l,LI,'chambre');return{l,v:LI[l].r.map((c,i)=>EC.vN(Array.isArray(v.v)?v.v[i]:null,c.m,c.M,c.v))}},met:v=>{lieu(v.l);v.v.forEach((x,i)=>{V[i]=x});T=[];point();montre()},
+ mes:v=>{const r=LI[v.l].r,n=r.map((c,i)=>note(c,v.v[i])),w=pire(n);return[['Lieu',LI[v.l].n],['Plaisir ressenti',Math.round(plaisir(n))+' sur 9'],['À corriger d’abord',w<0?'Rien':r[w].n]]},mat:v=>LI[v.l].r.map((c,i)=>[c.n,val(c,v.v[i])]),
+ doc:v=>{const L=LI[v.l],n=L.r.map((c,i)=>note(c,v.v[i])),p=Math.round(plaisir(n)),w=pire(n);return{i:L.n+'. '+L.q+'.',b:[['h','Plaisir ressenti\u00a0: '+p+' sur 9, '+H[p]],['p',w<0?'Plus rien ne gêne le client.':'À corriger d’abord\u00a0: '+L.r[w][cote(L.r[w],v.v[w])][2].replace(/^./,x=>x.toLowerCase())+'.'],['t',{x:'Réglages',c:['Réglage','Sens','Valeur','Zone agréable','Ce qu’il faut faire'],w:[28,12,13,19,28],g:0,r:L.r.map((c,i)=>[c.n,c.s,val(c,v.v[i]),`de ${val(c,c.a).replace(/ sur 10|\u00a0°C/,'')} à ${val(c,c.b)}`,ecart(c,v.v[i])?c[cote(c,v.v[i])][2]:'Ne rien changer'])}],['p','Ces notes sont une simulation. Mesurez chez vous, puis demandez leur avis à vos clients.']]}}});
+window.__pl={V:()=>V,notes,plaisir:()=>plaisir(notes()),cl:()=>cl};
+})();
