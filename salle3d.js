@@ -1,6 +1,6 @@
 /* La salle de restaurant : dix points, formes, lumières. Le moteur est dans moteur3d.js, les formes dans formes3d.js. La rue est du côté des z positifs. */
 window.V3S=F=>{
-const {box,mou,tour,quad,nappe,tube,feuille,OCC,g,paysage,autour,pose,livre,tasse,fourchette,couteau,verre,bout,flacon,bouquet,cadre,moulure,interr,prise,bouton,corniche,pied,al,rond,moul,mouX,buis,palmier,etage,enseigne,quai}=F;
+const {personne,box,mou,tour,quad,nappe,tube,feuille,OCC,g,paysage,autour,pose,livre,tasse,fourchette,couteau,verre,bout,flacon,bouquet,cadre,moulure,interr,prise,bouton,corniche,pied,al,rond,moul,mouX,buis,palmier,etage,enseigne,quai}=F;
 const PT=[
 {k:'car',n:'La carte affichée dehors',s:'Vue',a:2,w:8,p:[1.35,1.52,3.42],d:[1.35,4.55],t:'C’est la carte d’hier, et sa lampe est éteinte. Le passant hésite, puis continue son chemin.',c:'Afficher la carte du jour et l’éclairer',r:'La carte du jour se lit depuis le trottoir, de nuit aussi.',nuit:1},
 {k:'cui',n:'La porte de la cuisine',s:'Odorat',a:7,w:2,p:[2.2,1.35,-3.3],d:[2.2,-1.75],t:'Elle est restée ouverte. L’odeur de friture d’hier accueille le premier client.',c:'La fermer et lancer la hotte',r:'La porte est fermée et la hotte tourne. La salle ne sent plus la friture.'},
@@ -28,7 +28,31 @@ const flamme=(x,y,z)=>{tour(x,y+.04,z,[[0,-.006],[.0075,.004],[.0062,.018],[.002
 const moulins=(x,y,z)=>{tour(x,y,z,[[.016,0],[.0185,.003],[.014,.02],[.0165,.05],[.013,.062],[.015,.07],[.011,.08],[0,.083]],BF,12,{n:16});tour(x+.045,y,z+.012,[[.015,0],[.0165,.003],[.0165,.04],[.0155,.044],[.0155,.056],[.012,.062],[0,.0635]],'#e9eef0',14,{n:16})};
 /* nappe carrée qui tombe et fait des plis aux angles */
 const linge=(cx,cz,a,h,ch,col)=>{const o=al()*9;nappe((s,t)=>{const b=s*6.28318+.0001,c=Math.cos(b),d=Math.sin(b),p=12,r=a*Math.pow(Math.pow(Math.abs(c),p)+Math.pow(Math.abs(d),p),-1/p),nx=Math.sign(c)*Math.pow(Math.abs(c),p-1),nz=Math.sign(d)*Math.pow(Math.abs(d),p-1),l=Math.hypot(nx,nz)||1,k=Math.pow(Math.abs(Math.sin(2*b)),7);if(t<.34){const q=t/.34;return [cx+c*r*q,h,cz+d*r*q]}const u=Math.min(1,(t-.34)/.08),w=Math.max(0,(t-.42)/.58),e=.009*Math.sin(u*q2)+w*(.014+.055*k*w+.008*Math.sin(b*19+o)*w*(1-k));return [cx+c*r+nx/l*e,h-.009*(1-Math.cos(u*q2))-ch*w*(1+.3*k),cz+d*r+nz/l*e]},112,16,col,5,{deux:1,ech:[3.2,1]})};
-const batir=()=>{
+/* ---------- les clients ---------- */
+/* repères d'une personne : x vers sa gauche, y vers le haut, z devant elle ; une main = [poignet, sens des doigts, paume, côté du coude] */
+const PO_={
+ table:{g:[[.17,.79,.4],[-.55,-.06,1],[0,-1,-.05],[.7,-.5,-.3]],d:[[-.17,.79,.4],[.55,-.06,1],[0,-1,-.05],[-.7,-.5,-.3]],bu:[0,.13,0]},
+ genoux:{g:[[.13,.685,.33],[-.25,-.12,1],[0,-1,0],[.6,-.4,-.5]],d:[[-.13,.685,.33],[.25,-.12,1],[0,-1,0],[-.6,-.4,-.5]]},
+ froid:h=>({g:[[-.05,h+.3,.2],[-1,.32,-.35],[.1,0,-1],[.55,-1,.25]],d:[[.06,h+.245,.215],[1,.3,-.35],[-.1,0,-1],[-.55,-1,.25]],ep:.03,bu:[0,.14,0],te:[0,.16,0],sm:-.6,so:[.5,.8],ye:.8,tr:1}),
+ oreilles:y=>({g:[[.135,y-.075,.015],[-.28,1,-.12],[-1,-.1,0],[1,-.5,.35]],d:[[-.135,y-.075,.015],[.28,1,-.12],[1,-.1,0],[-1,-.5,.35]],ep:.02,bu:[0,.1,0],te:[0,.14,0],sm:-.7,so:[-.2,1],ye:.45}),
+ front:y=>({d:[[-.135,y+.045,.125],[1,.22,.12],[0,-.75,-.65],[-1,-.35,.25]],te:[0,.14,0],sm:-.5,so:[-.5,.8],ye:.4}),
+ nez:y=>({d:[[-.075,y-.135,.165],[.42,1,-.5],[.5,.15,-1],[-.7,-1,.1]],te:[.18,-.05,0],sm:-.7,so:[-.3,.9],ye:.55}),
+ menton:y=>({d:[[-.07,y-.235,.135],[.3,1,-.05],[.35,.2,-1],[-.5,-1,.15]],te:[0,.06,.08],sm:-.35,so:[.2,.5],ye:.75})};
+/* bras le long d'un manteau */
+const BMG=[[.305,.87,.04],[.06,-1,.14],[-1,0,-.1],[.6,0,-1]],BMD=[[-.305,.87,.04],[-.06,-1,.14],[1,0,-.1],[-.6,0,-1]];
+const BRG=[[.235,.865,.035],[-.02,-1,.14],[-1,0,-.1],[.35,0,-1]],BRD=[[-.235,.865,.035],[.02,-1,.14],[1,0,-.1],[-.35,0,-1]];
+const clients=()=>{
+ /* la femme de la table du vasistas, l'homme sous l'enceinte, celle qui lit la carte au fond */
+ personne('vasistas',{x:-3.58,z:1.35,a:Math.PI/2,assis:.478,f:1,peau:'#8a573c',chev:'#241a16',coif:'chignon',haut:'#a8505a',haut2:'#84394a',bas:'#2f2a2c',boucles:1,levres:'#7c3236',iris:'#3a261a',g:['vas','ver'],D:{...PO_.table,sm:.85,te:[.12,.03,0]},T:{...PO_.froid(.606)}});
+ personne('enceinte',{x:-3.58,z:-.3,a:Math.PI/2,assis:.478,peau:'#ecc6a8',chev:'#6d675f',coif:'court',haut:'#39485a',col:'#f3eee4',hautM:5,bas:'#4a4038',barbe:'#736c64',lunettes:'#2a211d',iris:'#4d6a78',g:['mus'],D:{...PO_.table,sm:.8,te:[-.25,.05,0]},T:{...PO_.oreilles(1.235)}});
+ personne('carte',{x:-3.58,z:-1.95,a:Math.PI/2,assis:.478,f:1,peau:'#e6b996',chev:'#a5713f',coif:'carre',haut:'#e9e0d0',bas:'#39485a',iris:'#5f7350',g:['lam'],cg:.9,cd:.9,
+  D:{g:[[.12,.9,.33],[-.1,.85,.5],[-1,0,0],[.8,-.7,.1]],d:[[-.12,.9,.33],[.1,.85,.5],[1,0,0],[-.8,-.7,.1]],bu:[0,.05,0],te:[0,.3,0],sm:.7,re:[0,-.25]},T:{g:[[.12,1.02,.27],[-.1,.85,.5],[-1,0,0],[.9,-.5,.1]],d:[[-.12,1.02,.27],[.1,.85,.5],[1,0,0],[-.9,-.5,.1]],bu:[0,.13,0],te:[0,.16,0],sm:-.5,so:[-.4,.9],ye:.5,re:[0,0]},
+  plus:({os1})=>os1(9,()=>{for(const s of [-1,1])nappe((u,t)=>[s*u*.115,.96+t*.25,.385+.11*t-.022*Math.sin(u*Math.PI*.5)],6,4,'#4a2026',17,{deux:1});for(const s of [-1,1])nappe((u,t)=>[s*(.004+u*.106),.967+t*.236,.3815+.104*t-.022*Math.sin(u*Math.PI*.5)],6,4,'#fbf6ea',20,{deux:1})})});
+ /* l'homme sous l'ampoule, la femme de la table ronde, et le passant devant la carte */
+ personne('ampoule',{x:-.5,z:1.84,a:Math.PI,assis:.487,peau:'#c48a63',chev:'#1f1713',coif:'court',haut:'#7f8468',haut2:'#62674d',bas:'#33363d',iris:'#3a261a',g:['amp','ard'],D:{...PO_.table,sm:.8,te:[-.1,.04,0]},T:{...PO_.front(1.24)}});
+ personne('ronde',{x:-.7,z:-1.97,a:0,assis:.487,f:1,peau:'#f0cdb2',chev:'#8d8a85',coif:'carre',haut:'#4c6168',col:'#f3eee4',hautM:5,bas:'#5a4a40',lunettes:'#6b2d38',iris:'#5b7c8c',g:['ban','cui'],D:{...PO_.table,sm:.85,te:[.15,.05,0]},T:{g:[[.25,.785,.36],[-.1,-.1,1],[0,-1,0],[1,-.2,-.3]],d:[[-.25,.785,.36],[.1,-.1,1],[0,-1,0],[-1,-.2,-.3]],bu:[0,.24,0],te:[0,.22,0],sm:-.5,so:[.5,.7],ye:.9,re:[0,-.3]}});
+ personne('passant',{x:.3,z:4.35,a:2.32,peau:'#dfae8a',chev:'#4a2f1e',coif:'court',haut:'#8a6f4c',hautM:5,long:.62,boutons:3,bas:'#2b2f38',echarpe:'#39485a',iris:'#4d6a78',g:['car'],D:{g:BMG,d:BMD,sm:.8,te:[0,.02,0]},T:{g:BMG,...PO_.menton(1.585),bu:[0,.1,0],ye:.45}})};
+const batir=()=>{clients();
  const W={pas:.085},pl={o:0,pas:.2},fe={o:0,pas:.2,b:.006};
  /* sols et plafonds */
  quad([-4,0,3.3],[8,0,0],[0,0,-6.6],'#8d6138',1,.075);quad([-4,3,-3.2],[8,0,0],[0,0,6.4],'#e6ddcf',0,.14);quad([-14,-.03,8.6],[28,0,0],[0,0,-5.3],PI,4,.24);
@@ -172,6 +196,6 @@ miroir:{z:-4.87,quand:c=>c.z<-.5&&Math.abs(c.x+1.15)<1.5},
 dans:(x,z,r)=>z>3.1?Math.abs(x)<=5&&z<=7.4&&(z>3.6||(x>1.6+r&&x<2.6-r)):z>=-4.9+r&&!(z<-3+r&&x>1),
 chemin:(x0,z0,x1,z1)=>{const zo=z=>z>3.25?2:z<-3.25?0:1,a=zo(z0),b=zo(z1),l=[];if(a!==b){if(a===2)l.push([2.1,4.1],[2.1,2.5]);if(a===0)l.push([-1.17,-3.7],[-1.17,-2.7]);if(b===2)l.push([2.1,2.5],[2.1,4.1]);if(b===0)l.push([-1.17,-2.7],[-1.17,-3.7])}return l},
 sons:[{k:'mus',t:'musique',v:.9,w:.22,accords:[[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,-1,2,5]]},{k:'cui',t:'souffle',f:420,v:.4,w:.06}],
-bout:['Passer au soir','Revenir au jour'],dits:['Il fait jour. La salle est vide.','Le soir tombe. Regardez l’ampoule, la table du fond et la carte affichée dehors.'],
-attente:'La salle se prépare',debut:'Vous êtes sur le trottoir. Avancez vers la porte, elle s’ouvre.',
-fin:{h:'La salle est prête',t:'Vous pouvez ouvrir. Le premier client peut lire la carte, s’asseoir et parler sans hausser la voix.',b:'Allumer les bougies',d:'Les bougies sont allumées, le service peut commencer.',v:[2.0,2.1,.93,-.12]}}};
+bout:['Passer au soir','Revenir au jour'],dits:['Il fait jour. Les premiers clients sont installés.','Le soir tombe. Regardez l’ampoule, la table du fond et la carte affichée dehors.'],
+charge:'Chargement du restaurant',attente:'La salle se prépare',debut:'Vous êtes sur le trottoir. Avancez vers la porte, elle s’ouvre.',
+fin:{h:'Tout le monde est à l’aise',t:'Vos clients lisent la carte, sont bien assis et parlent sans hausser la voix.',b:'Allumer les bougies',d:'Les bougies sont allumées, la soirée commence.',v:[2.0,2.1,.93,-.12]}}};

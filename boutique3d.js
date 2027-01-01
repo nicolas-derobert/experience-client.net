@@ -1,6 +1,6 @@
 /* La boutique : dix points, formes, lumières. Le moteur est dans moteur3d.js, les formes dans formes3d.js. La rue est du côté des z positifs. */
 window.V3S=F=>{
-const {box,mou,tour,quad,nappe,tube,rideau,feuille,OCC,g,autour,pose,coussin,livre,bouquet,cadre,interr,prise,bouton,corniche,pied,al,rond,moul,mouX,buis,palmier,etage,enseigne,quai}=F;
+const {personne,box,mou,tour,quad,nappe,tube,rideau,feuille,OCC,g,autour,pose,coussin,livre,bouquet,cadre,interr,prise,bouton,corniche,pied,al,rond,moul,mouX,buis,palmier,etage,enseigne,quai}=F;
 const PT=[
 {k:'vit',n:'La vitrine',s:'Vue',a:9,w:4,p:[-1.75,1.35,2.85],d:[-1.3,5.1],t:'Trois mannequins, des chapeaux, des boîtes et trois affiches. Le passant regarde partout et ne retient rien.',c:'Garder un seul vêtement',r:'Le manteau est seul. On le voit depuis le trottoir d’en face.',nuit:1},
 {k:'pri',n:'Le prix en vitrine',s:'Vue',a:1,w:8,p:[-.62,.6,3.0],d:[-.5,4.4],t:'L’étiquette est posée à l’envers. En France, le client doit connaître le prix sans avoir à entrer.',c:'La retourner et l’agrandir',r:'Le prix se lit depuis la rue.'},
@@ -45,7 +45,26 @@ const coffret=(x,y,z,w,h,d,col,ru)=>{box(x,y,z,w,h*.78,d,col,20,{o:0,pas:.2,b:.0
 const sachet=(x,y,z,w,h,d,col=LIN)=>{box(x,y,z,w,h,d,col,20,{o:0,pas:.15,b:.0015});quad([x+.004,y+h+.0009,z+d-.004],[w-.008,0,0],[0,0,-(d-.008)],'#4a3a30',0);for(const q of [.32,.62])nappe((s,t)=>[x+.01+(w-.02)*s,y+h-.03+.075*t+.014*t*Math.sin(s*15+q*20),z+d*q+.02*(t-.4)+.008*Math.sin(s*11+q*9)],12,3,'#f6eee0',20,{deux:1,ech:[.2,.08]});for(const e of [0,1]){const Z=z+(e?d+.002:-.002);tube([[x+w*.3,y+h-.02,Z],[x+w*.3,y+h+.055,Z],[x+w*.5,y+h+.088,Z],[x+w*.7,y+h+.055,Z],[x+w*.7,y+h-.02,Z]],.0028,VIN,5,{n:6,k:3})}quad([x+w*.24,y+h*.3,z+d+.0012],[w*.52,0,0],[0,w*.52,0],BL,9,.3,uv(1830,520,200,200))};
 /* projecteur sur rail : incliné vers les x négatifs si a > 0 */
 const projo=(x,z,a)=>{box(x-.014,2.945,z-.05,.028,.024,.1,NO,8,{o:0,b:.004});tube([[x,2.95,z],[x,2.9,z]],.006,NO,8,{n:8,k:1});pose(x,2.895,z,[0,0,-a],()=>{tour(0,0,0,[[.036,-.15],[.042,-.15],[.043,-.03],[.034,-.004],[0,.002]],NO,8,{n:22});rond(0,-.15,0,.0392,.0036,LA,13,5,22)});g('susp');pose(x,2.895,z,[0,0,-a],()=>tour(0,0,0,[[0,-.139],[.036,-.143]],'#ffe9c4',6,{dedans:1,n:18}));g('fixe')};
-const batir=()=>{
+/* ---------- les clients ---------- */
+/* repères d'une personne : x vers sa gauche, y vers le haut, z devant elle ; une main = [poignet, sens des doigts, paume, côté du coude] */
+const PO_={
+ table:{g:[[.17,.79,.4],[-.55,-.06,1],[0,-1,-.05],[.7,-.5,-.3]],d:[[-.17,.79,.4],[.55,-.06,1],[0,-1,-.05],[-.7,-.5,-.3]],bu:[0,.13,0]},
+ genoux:{g:[[.13,.685,.33],[-.25,-.12,1],[0,-1,0],[.6,-.4,-.5]],d:[[-.13,.685,.33],[.25,-.12,1],[0,-1,0],[-.6,-.4,-.5]]},
+ froid:h=>({g:[[-.05,h+.3,.2],[-1,.32,-.35],[.1,0,-1],[.55,-1,.25]],d:[[.06,h+.245,.215],[1,.3,-.35],[-.1,0,-1],[-.55,-1,.25]],ep:.03,bu:[0,.14,0],te:[0,.16,0],sm:-.6,so:[.5,.8],ye:.8,tr:1}),
+ oreilles:y=>({g:[[.135,y-.075,.015],[-.28,1,-.12],[-1,-.1,0],[1,-.5,.35]],d:[[-.135,y-.075,.015],[.28,1,-.12],[1,-.1,0],[-1,-.5,.35]],ep:.02,bu:[0,.1,0],te:[0,.14,0],sm:-.7,so:[-.2,1],ye:.45}),
+ front:y=>({d:[[-.135,y+.045,.125],[1,.22,.12],[0,-.75,-.65],[-1,-.35,.25]],te:[0,.14,0],sm:-.5,so:[-.5,.8],ye:.4}),
+ nez:y=>({d:[[-.075,y-.135,.165],[.42,1,-.5],[.5,.15,-1],[-.7,-1,.1]],te:[.18,-.05,0],sm:-.7,so:[-.3,.9],ye:.55}),
+ menton:y=>({d:[[-.07,y-.235,.135],[.3,1,-.05],[.35,.2,-1],[-.5,-1,.15]],te:[0,.06,.08],sm:-.35,so:[.2,.5],ye:.75})};
+/* bras le long d'un manteau */
+const BMG=[[.305,.87,.04],[.06,-1,.14],[-1,0,-.1],[.6,0,-1]],BMD=[[-.305,.87,.04],[-.06,-1,.14],[1,0,-.1],[-.6,0,-1]];
+const BRG=[[.235,.865,.035],[-.02,-1,.14],[-1,0,-.1],[.35,0,-1]],BRD=[[-.235,.865,.035],[.02,-1,.14],[1,0,-.1],[-.35,0,-1]];
+const clients=()=>{
+ personne('vitrine',{x:-2.65,z:4.3,a:2.62,f:1,peau:'#8a573c',chev:'#1d1512',coif:'chignon',haut:'#8f7350',hautM:5,long:.6,boutons:3,bas:'#2b2f38',echarpe:'#8a2f38',boucles:1,levres:'#7c3236',iris:'#3a261a',g:['vit','pri'],D:{g:BMG,d:BMD,sm:.85},T:{g:BMG,...PO_.menton(1.585),ye:.7}});
+ personne('pull',{x:.16,z:-1.27,a:0,f:1,peau:'#c48a63',chev:'#2a1c16',coif:'long',haut:'#4c5a68',haut2:'#37424d',bas:'#d8ccb8',echarpe:'#b8935e',iris:'#3a261a',g:['eti','all'],cg:.35,cd:.35,D:{g:[[.14,.985,.33],[-.3,-.2,1],[0,-1,-.1],[.8,-.3,-.5]],d:[[-.14,.985,.33],[.3,-.2,1],[0,-1,-.1],[-.8,-.3,-.5]],bu:[0,.1,0],te:[0,.28,0],sm:.85,re:[0,-.2]},T:{g:[[.14,.985,.33],[-.3,-.2,1],[0,-1,-.1],[.8,-.3,-.5]],...PO_.menton(1.585),bu:[0,.2,0],te:[0,.36,.06],ye:.45}});
+ personne('comptoir',{x:1.42,z:-2.0,a:Math.PI-.12,peau:'#ecc6a8',chev:'#8a5a34',coif:'court',haut:'#5c6e69',haut2:'#45544f',bas:'#3a3f49',barbe:'#7d5230',iris:'#4d6a78',g:['cai'],cg:.25,cd:.25,D:{g:[[.15,1.1,.34],[-.2,0,1],[-.75,.65,0],[.8,-.6,-.3]],d:[[-.15,1.1,.34],[.2,0,1],[.75,.65,0],[-.8,-.6,-.3]],sm:.8,te:[0,.08,0]},T:{g:[[.15,1.16,.24],[-.2,0,1],[-.75,.65,0],[1,-.6,-.3]],d:[[-.15,1.16,.24],[.2,0,1],[.75,.65,0],[-1,-.6,-.3]],bu:[0,-.06,0],te:[.35,.02,0],sm:-.5,so:[.7,.6]},
+  plus:({os1})=>os1(9,()=>{mou(-.15,1.1,.34,.3,.1,.22,.02,'#e9dcc4',20,{n:6,o:0});for(const x of [-.155,.0])box(x+(x<0?.15:0)-.006,1.0995,.338,.012,.102,.224,'#8a2f38',5,{o:0,b:0});mou(-.13,1.2,.36,.26,.035,.18,.014,'#8a2f38',16,{n:6,o:0});mou(-.125,1.235,.362,.25,.035,.176,.014,'#d8ccb8',16,{n:6,o:0})})});
+ personne('entree',{x:2.78,z:1.32,a:.42,peau:'#f0cdb2',chev:'#a9a49c',coif:'court',haut:'#6b2d38',haut2:'#54222b',col:'#f3eee4',bas:'#4a4038',lunettes:'#2a211d',iris:'#5b7c8c',g:['odo','mus'],D:{g:BRG,d:BRD,sm:.8},T:{g:BRG,...PO_.nez(1.585)}})};
+const batir=()=>{clients();
  const W={pas:.085},pl={o:0,pas:.2},fe={o:0,pas:.2,b:.006};
  /* sols, plafond, murs */
  quad([-3.5,0,3.3],[7,0,0],[0,0,-7.3],'#8a6a48',1,.075);quad([-3.5,3,-4],[7,0,0],[0,0,7.2],'#e6ddcf',0,.14);quad([-14,-.03,8.6],[28,0,0],[0,0,-5.3],PI,4,.24);
@@ -162,6 +181,6 @@ miroir:{z:-3.97,quand:c=>c.z<-.6&&Math.abs(c.x+2.75)<1.7},
 dans:(x,z,r)=>z>3.1?Math.abs(x)<=5&&z<=7.6&&(z>3.6||(x>1.6+r&&x<2.6-r)):x>=-3.5+r&&x<=3.5-r&&z>=-4+r&&!(x>1.1&&z<-2.4),
 chemin:(x0,z0,x1,z1)=>{const zo=(x,z)=>z>3.25?2:z<-2.72&&x<-2.1?0:1,a=zo(x0,z0),b=zo(x1,z1),l=[];if(a!==b){if(a===2)l.push([2.1,4.1],[2.1,2.4]);if(a===0)l.push([-2.75,-3.1],[-2.6,-2.2]);if(b===2)l.push([2.1,2.4],[2.1,4.1]);if(b===0)l.push([-2.6,-2.2],[-2.75,-3.1])}return l},
 sons:[{k:'mus',t:'musique',v:1,w:.2,tempo:.24,vif:1,accords:[[0,3,7,10],[-4,0,3,7],[3,7,10,14],[-2,2,5,9]]}],
-bout:['Passer au soir','Revenir au jour'],dits:['Il fait jour. La boutique n’a pas encore ouvert.','Le soir tombe. Sortez regarder la vitrine depuis le trottoir.'],
-attente:'La boutique se prépare',debut:'Vous êtes sur le trottoir d’en face. Regardez la vitrine, puis avancez vers la porte.',
-fin:{h:'La boutique est prête',t:'Vous pouvez ouvrir. Le client voit le manteau, lit le prix, passe partout et se change tranquillement.',b:'Voir la vitrine le soir',d:'Le soir, la vitrine ne montre plus qu’un vêtement, et son prix.',v:[-.95,5.6,0,-.06]}}};
+bout:['Passer au soir','Revenir au jour'],dits:['Il fait jour. Les premiers clients sont là.','Le soir tombe. Sortez regarder la vitrine depuis le trottoir.'],
+charge:'Chargement de la boutique',attente:'La boutique se prépare',debut:'Vous êtes sur le trottoir d’en face. Regardez la vitrine, puis avancez vers la porte.',
+fin:{h:'Tout le monde est à l’aise',t:'Vos clients voient le manteau, lisent le prix, passent partout et se changent tranquillement.',b:'Voir la vitrine le soir',d:'Le soir, la vitrine ne montre plus qu’un vêtement, et son prix.',v:[-.95,5.6,0,-.06]}}};

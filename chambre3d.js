@@ -1,12 +1,12 @@
 /* La chambre d'hôtel : dix points, formes, lumières. Le moteur est dans moteur3d.js, les formes dans formes3d.js */
 window.V3S=F=>{
-const {box,mou,tour,quad,nappe,tube,rideau,feuille,OCC,g,paysage,autour,pose,coussin,livre,tasse,verre,bout,flacon,bouquet,cadre,interr,prise,bouton,serviette,chausson,corniche,pied}=F;
+const {personne,box,mou,tour,quad,nappe,tube,rideau,feuille,OCC,g,paysage,autour,pose,coussin,livre,tasse,verre,bout,flacon,bouquet,cadre,interr,prise,bouton,serviette,chausson,corniche,pied}=F;
 const PT=[
 {k:'vent',n:'La ventilation',s:'Toucher',a:7,w:2,p:[-2.48,2.38,-.3],d:[-.1,1.35],t:'Elle souffle de l’air froid juste au-dessus de l’oreiller. Le client remonte la couette, puis il l’écoute ronfler.',c:'Passer en vitesse de nuit, à 19 °C',r:'L’air est doux et la ventilation se tait presque. Le client se détend.'},
 {k:'rid',n:'Les rideaux',s:'Vue',a:6,w:1,p:[.1,1.5,-2.12],d:[.5,-.75],t:'Les deux pans ne se touchent pas. Le réverbère éclaire le lit toute la nuit.',c:'Faire se chevaucher les rideaux',r:'Les rideaux se chevauchent, la lumière ne passe plus.',nuit:1},
 {k:'led',n:'Le voyant du téléviseur',s:'Vue',a:5,w:0,p:[2.5,1.0,-.62],d:[.8,-.9],t:'Un point rouge reste allumé, juste en face du lit.',c:'Masquer le voyant',r:'Le voyant est masqué.',nuit:1},
 {k:'bar',n:'Le minibar',s:'Ouïe',a:6,w:2,p:[2.02,.4,-.38],d:[.95,-.2],t:'Son moteur ronronne et fait vibrer le meuble.',c:'Le décoller du meuble et le caler',r:'Le minibar ne touche plus le meuble, il ne vibre plus.'},
-{k:'tel',n:'La télécommande',s:'Toucher',a:6,w:0,p:[-2.2,.62,1.02],d:[-1.2,1.55],t:'Elle colle un peu sous les doigts. Tout le monde la touche, on oublie souvent de la nettoyer.',c:'La nettoyer',r:'La télécommande est propre.'},
+{k:'tel',n:'La télécommande',s:'Toucher',a:6,w:0,p:[-2.2,.62,1.02],d:[-1.05,1.15],t:'Elle colle un peu sous les doigts. Tout le monde la touche, on oublie souvent de la nettoyer.',c:'La nettoyer',r:'La télécommande est propre.'},
 {k:'bou',n:'La bouilloire',s:'Goût',a:5,w:0,p:[2.3,.95,-1.55],d:[1.05,-1.35],t:'L’eau d’hier est restée dedans et du calcaire s’est déposé. Le thé du client en aura le goût.',c:'La détartrer et la vider',r:'La bouilloire est propre et vide.'},
 {k:'por',n:'Le bas de la porte',s:'Vue',a:5,w:1,p:[1.35,.05,2.24],d:[.95,.7],t:'La lumière du couloir passe dessous, et les voix aussi.',c:'Poser un bas de porte',r:'Le bas de porte arrête la lumière et une partie du bruit.',nuit:1},
 {k:'gou',n:'Le robinet',s:'Ouïe',a:6,w:0,p:[3.7,1.02,.4],d:[3.6,1.35],t:'Une goutte tombe toutes les deux secondes. On l’entend depuis le lit.',c:'Changer le joint',r:'Le robinet ne goutte plus.'},
@@ -15,7 +15,24 @@ const PT=[
 /* s = sens, a = perçu, w = souhaité, p = où il est, d = d'où on le regarde */
 const MUR='#8a7462',CR='#efe7da',BO='#6a4a36',BF='#3f2b20',LA='#c39a56',VIN='#632c36',BL=[1,1,1],MB='#ece4d8',VEL='#a48c75',SAU='#46503f',LIN='#fbf7ef',NO='#1c1a19',q2=Math.PI/2;
 const T=1024,uv=(x,y,w,h)=>[(x+1)/T,1-(y+h-1)/T,(x+w-1)/T,1-(y+1)/T];
-const batir=()=>{
+/* ---------- les clients ---------- */
+/* repères d'une personne : x vers sa gauche, y vers le haut, z devant elle ; une main = [poignet, sens des doigts, paume, côté du coude] */
+const PO_={
+ table:{g:[[.17,.79,.4],[-.55,-.06,1],[0,-1,-.05],[.7,-.5,-.3]],d:[[-.17,.79,.4],[.55,-.06,1],[0,-1,-.05],[-.7,-.5,-.3]],bu:[0,.13,0]},
+ genoux:{g:[[.13,.685,.33],[-.25,-.12,1],[0,-1,0],[.6,-.4,-.5]],d:[[-.13,.685,.33],[.25,-.12,1],[0,-1,0],[-.6,-.4,-.5]]},
+ froid:h=>({g:[[-.05,h+.3,.2],[-1,.32,-.35],[.1,0,-1],[.55,-1,.25]],d:[[.06,h+.245,.215],[1,.3,-.35],[-.1,0,-1],[-.55,-1,.25]],ep:.03,bu:[0,.14,0],te:[0,.16,0],sm:-.6,so:[.5,.8],ye:.8,tr:1}),
+ oreilles:y=>({g:[[.135,y-.075,.015],[-.28,1,-.12],[-1,-.1,0],[1,-.5,.35]],d:[[-.135,y-.075,.015],[.28,1,-.12],[1,-.1,0],[-1,-.5,.35]],ep:.02,bu:[0,.1,0],te:[0,.14,0],sm:-.7,so:[-.2,1],ye:.45}),
+ front:y=>({d:[[-.135,y+.045,.125],[1,.22,.12],[0,-.75,-.65],[-1,-.35,.25]],te:[0,.14,0],sm:-.5,so:[-.5,.8],ye:.4}),
+ nez:y=>({d:[[-.075,y-.135,.165],[.42,1,-.5],[.5,.15,-1],[-.7,-1,.1]],te:[.18,-.05,0],sm:-.7,so:[-.3,.9],ye:.55}),
+ menton:y=>({d:[[-.07,y-.235,.135],[.3,1,-.05],[.35,.2,-1],[-.5,-1,.15]],te:[0,.06,.08],sm:-.35,so:[.2,.5],ye:.75})};
+/* bras le long d'un manteau */
+const BMG=[[.305,.87,.04],[.06,-1,.14],[-1,0,-.1],[.6,0,-1]],BMD=[[-.305,.87,.04],[-.06,-1,.14],[1,0,-.1],[-.6,0,-1]];
+const BRG=[[.235,.865,.035],[-.02,-1,.14],[-1,0,-.1],[.35,0,-1]],BRD=[[-.235,.865,.035],[.02,-1,.14],[1,0,-.1],[-.35,0,-1]];
+const clients=()=>{
+ personne('banc',{x:-.1,z:.08,a:Math.PI/2,assis:.475,peau:'#ecc6a8',chev:'#5a3522',coif:'court',haut:'#7f8468',haut2:'#62674d',bas:'#39485a',iris:'#5f7350',g:['vent','led','bar'],D:{...PO_.genoux,sm:.85,te:[0,.02,0]},T:{...PO_.froid(.573)}});
+ personne('fauteuil',{x:-1.84,z:1.83,a:Math.PI/2,assis:.47,f:1,peau:'#c48a63',chev:'#2a1c16',coif:'long',haut:'#efe6d8',bas:'#8c5a5f',levres:'#8f3f42',iris:'#3a261a',g:['tel','bou','por'],cd:1,D:{g:PO_.genoux.g,d:[[-.11,.86,.25],[.35,.15,.9],[.95,.1,-.1],[-.8,-.7,-.1]],sm:.85,te:[0,.05,0]},T:{g:PO_.genoux.g,d:[[-.14,.84,.3],[.35,.15,.9],[.95,.1,-.1],[-.8,-.7,-.1]],te:[.25,.1,.06],sm:-.6,so:[-.2,.9],ye:.7},
+  plus:({os1})=>os1(9,()=>tasse(-.045,.835,.365,{so:0,cu:0,the:'#7a4322',r:.036,ang:2.4}))})};
+const batir=()=>{clients();
  const W={pas:.075},pl={o:0,pas:.16};
  /* sol, plafond, murs */
  quad([-2.6,0,2.3],[5.2,0,0],[0,0,-4.6],'#94683f',1,.06);quad([-2.6,2.7,-2.3],[5.2,0,0],[0,0,4.6],'#e6ddcf',0,.1);
@@ -163,5 +180,5 @@ dans:(x,z,r)=>x>=-2.6+r&&x<=5-r&&z>=-2.05+r&&z<=2.3-r&&!(x>4.0&&z>1.15),
 chemin:(x0,z0,x1,z1)=>(x0>2.65)!==(x1>2.65)?(x0>2.65?[[3.1,1.62],[2.1,1.62]]:[[2.1,1.62],[3.1,1.62]]):(x0<.3)!==(x1<.3)&&Math.min(z0,z1)<.65?[[.42,.85]]:[],
 sons:[{k:'vent',t:'souffle',v:.55,w:.05},{k:'bar',t:'ronron',v:.12,w:0},{k:'gou',t:'goutte',v:.8,w:0}],
 bout:['Éteindre','Allumer'],dits:['La lumière est allumée.','La lumière est éteinte. Regardez la fenêtre, le téléviseur et la porte.'],
-attente:'La chambre se prépare',debut:'Vous êtes dos à la porte. Touchez le sol pour avancer.',
-fin:{h:'La chambre est prête',t:'Vous pouvez remettre la clé. Le client dormira bien, et demain matin il verra ceci en premier.',b:'Ouvrir les rideaux',d:'Les rideaux sont ouverts, le jour se lève sur le lac.',v:[.42,.72,0,-.06]}}};
+charge:'Chargement de la chambre',attente:'La chambre se prépare',debut:'Vous êtes dos à la porte. Touchez le sol pour avancer.',
+fin:{h:'Vos clients sont à l’aise',t:'Ils dormiront bien, et demain matin ils verront ceci en premier.',b:'Ouvrir les rideaux',d:'Les rideaux sont ouverts, le jour se lève sur le lac.',v:[.42,.72,0,-.06]}}};
